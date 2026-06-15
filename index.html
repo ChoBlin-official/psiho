@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOMA — Генератор Снов и Подсознания</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@300;500&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #030208;
+            color: #ffffff;
+            overflow: hidden;
+            transition: background 1s ease;
+        }
+
+        .hide-cursor {
+            cursor: none !important;
+        }
+
+        /* Кастомный прицел с психоделическим шлейфом */
+        .cursor-trail {
+            display: none;
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background: #ff00ff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000000;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: transform 0.05s ease-out, background 0.5s;
+        }
+
+        /* ДОРОГОЙ СТАРТОВЫЙ САЙТ */
+        .promo-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            background: radial-gradient(circle at center, #110825 0%, #030208 100%);
+            padding: 20px;
+        }
+
+        .brand {
+            font-family: 'Cinzel', serif;
+            font-size: 60px;
+            letter-spacing: 15px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            animation: pulseGlow 4s infinite alternate;
+        }
+
+        .tagline {
+            font-size: 16px;
+            color: #94a3b8;
+            max-width: 500px;
+            line-height: 1.6;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 50px;
+        }
+
+        .btn-start {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #ec4899;
+            padding: 18px 45px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .btn-start:hover {
+            background: #ec4899;
+            box-shadow: 0 0 40px rgba(236, 72, 153, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* АРЕНА ТРИПА */
+        #tripArena {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            z-index: 99999;
+        }
+
+        /* Галюциногенный фон */
+        .acid-bg {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.1), rgba(168, 85, 247, 0.1), transparent 60%);
+            filter: blur(40px);
+            animation: warpBg 10s infinite linear;
+            pointer-events: none;
+        }
+
+        /* Живой глаз по центру */
+        .eye-container {
+            position: absolute;
+            top: 45%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px; height: 180px;
+            background: #111;
+            border: 4px solid #a855f7;
+            border-radius: 50% 0;
+            transform: translate(-50%, -50%) rotate(45deg);
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(168, 85, 247, 0.4);
+            animation: eyePulse 0.5s infinite alternate;
+        }
+
+        .pupil {
+            position: absolute;
+            top: 25%; left: 25%;
+            width: 90px; height: 90px;
+            background: radial-gradient(circle, #000 30%, #ec4899 70%, #a855f7 100%);
+            border-radius: 50%;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Шепчущий текст на фоне */
+        .whisper-text {
+            position: absolute;
+            font-size: 14px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.2);
+            font-family: monospace;
+            pointer-events: none;
+            animation: floatText 5s linear infinite;
+        }
+
+        /* Таймер подсознания */
+        .time-left {
+            position: absolute;
+            top: 40px; left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Cinzel', serif;
+            font-size: 32px;
+            letter-spacing: 5px;
+            color: #ec4899;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+        }
+
+        /* ОСКОЛКИ РАЗУМА (Цели для ловли) */
+        .mind-fragment {
+            position: absolute;
+            width: 40px; height: 40px;
+            background: transparent;
+            border: 2px solid #00f2fe;
+            transform: rotate(45deg);
+            cursor: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
+            transition: top 0.4s cubic-bezier(0.19, 1, 0.22, 1), left 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .mind-fragment::before {
+            content: '';
+            width: 15px; height: 15px;
+            background: #00f2fe;
+        }
+
+        /* ПОБЕДА (Пробуждение) */
+        #wakeUpScreen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff;
+            color: #000000;
+            z-index: 1000000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        #wakeUpScreen h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 50px;
+            letter-spacing: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* ПОРАЖЕНИЕ (Бэд-трип) */
+        #badTripScreen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #03010a;
+            z-index: 1000000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spiral {
+            width: 150px; height: 150px;
+            border: 4px dashed #6b21a8;
+            border-radius: 50%;
+            animation: spinSpiral 3s infinite linear;
+        }
+
+        /* АНИМАЦИИ */
+        @keyframes pulseGlow {
+            from { filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(236, 72, 153, 0.6)); }
+        }
+
+        @keyframes warpBg {
+            0% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg) blur(40px); }
+            50% { transform: scale(1.3) rotate(180deg); filter: hue-rotate(180deg) blur(60px); }
+            100% { transform: scale(1) rotate(360deg); filter: hue-rotate(360deg) blur(40px); }
+        }
+
+        @keyframes eyePulse {
+            from { box-shadow: 0 0 30px rgba(168, 85, 247, 0.3); }
+            to { box-shadow: 0 0 50px rgba(236, 72, 153, 0.6); }
+        }
+
+        @keyframes spinSpiral {
+            to { transform: rotate(-360deg); }
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+            10% { opacity: 0.4; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body id="mainBody">
+
+    <!-- КРУТОЙ СТАРТОВЫЙ ЛЕНДИНГ -->
+    <div class="promo-wrapper" id="startPage">
+        <div class="brand">SOMA</div>
+        <div class="tagline">Интерфейс визуализации глубокого сна и расширения рамок подсознания</div>
+        <button class="btn-start" onclick="initPsychoTrip()">Анализировать разум</button>
+    </div>
+
+    <!-- ТРЕЙЛЫ КУРСОРОВ (Психоделический шлейф) -->
+    <div class="cursor-trail" id="t1"></div>
+    <div class="cursor-trail" id="t2" style="background: #00f2fe;"></div>
+    <div class="cursor-trail" id="t3" style="background: #a855f7;"></div>
+    <div class="cursor-trail" id="t4" style="background: #ffcc00;"></div>
+
+    <!-- АРЕНА ТРИПА -->
+    <div id="tripArena">
+        <div class="acid-bg"></div>
+        <div class="time-left" id="timer">45s</div>
+
+        <!-- Центральный Следящий Глаз -->
+        <div class="eye-container">
+            <div class="pupil" id="pupil"></div>
+        </div>
+
+        <!-- Цель игры (Осколок разума) -->
+        <div class="mind-fragment" id="fragment" onclick="collectFragment()"></div>
+    </div>
+
+    <!-- ЭКРАН ПОБЕДЫ -->
+    <div id="wakeUpScreen">
+        <h1>ВЫ ПРОСНУЛИСЬ</h1>
+        <p style="letter-spacing: 4px; text-transform: uppercase; font-size: 14px; color: #666;">Ваш разум успешно синхронизирован с реальностью.</p>
+    </div>
+
+    <!-- ЭКРАН ПОРАЖЕНИЯ -->
+    <div id="badTripScreen">
+        <div class="spiral"></div>
+        <p style="margin-top: 40px; color: #a855f7; font-family: monospace; letter-spacing: 3px;">СВЯЗЬ ПОТЕРЯНА. ОСТАВАЙТЕСЬ НА МЕСТЕ...</p>
+    </div>
+
+    <script>
+        let score = 0;
+        const targetScore = 10; // Надо собрать 10 осколков, чтобы спастись!
+        let timeLeft = 45;
+        let isTripActive = false;
+        let audioCtx, synthInterval;
+        let timerInterval, whisperInterval;
+
+        // Слежение за мышкой + психоделический шлейф
+        const trails = [
+            document.getElementById('t1'),
+            document.getElementById('t2'),
+            document.getElementById('t3'),
+            document.getElementById('t4')
+        ];
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isTripActive) return;
+
+            // Движение зрачка глаза за мышью
+            const pupil = document.getElementById('pupil');
+            const eyeX = window.innerWidth / 2;
+            const eyeY = window.innerHeight * 0.45;
+            const rad = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
+            const dist = Math.min(25, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 10);
+            
+            // С учетом поворота глаза на 45 градусов
+            const cos = Math.cos(rad - Math.PI / 4);
+            const sin = Math.sin(rad - Math.PI / 4);
+            pupil.style.transform = `translate(${cos * dist}px, ${sin * dist}px)`;
+
+            // Движение шлейфа курсора с задержкой (эффект раздвоения в глазах)
+            trails.forEach((trail, index) => {
+                setTimeout(() => {
+                    trail.style.left = e.clientX + 'px';
+                    trail.style.top = e.clientY + 'px';
+                }, index * 50); // Разная задержка создает крутой хвост
+            });
+        });
+
+        // Запуск трипа
+        function initPsychoTrip() {
+            // Полноэкранный режим
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) { elem.requestFullscreen(); }
+
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('tripArena').style.display = 'block';
+            document.getElementById('mainBody').classList.add('hide-cursor');
+            trails.forEach(t => t.style.display = 'block');
+
+            isTripActive = true;
+            
+            // Инициализация гипнотического звука
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            startSpaceAmbient();
+
+            // Запуск механик
+            moveFragment();
+            startTimer();
+            startWhispers();
+        }
+
+        // Психоделический гул и шум подсознания (Web Audio API)
+        function startSpaceAmbient() {
+            if (!audioCtx) return;
+
+            // Низкий космический гул
+            let osc1 = audioCtx.createOscillator();
+            let osc2 = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(65, audioCtx.currentTime); // Очень низкий бас (до дрожи)
+            
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(65.5, audioCtx.currentTime); // Небольшое биение частот для гипноза
+
+            gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+
+            // Случайные потусторонние щелчки
+            synthInterval = setInterval(() => {
+                if (!isTripActive) return;
+                
+                let clickOsc = audioCtx.createOscillator();
+                let clickGain = audioCtx.createGain();
+                
+                clickOsc.type = 'sine';
+                // Эхо-частота
+                clickOsc.frequency.setValueAtTime(Math.random() * 1500 + 200, audioCtx.currentTime);
+                clickOsc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.6);
+                
+                clickGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                clickGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+                
+                clickOsc.connect(clickGain);
+                clickGain.connect(audioCtx.destination);
+                
+                clickOsc.start();
+                clickOsc.stop(audioCtx.currentTime + 0.6);
+            }, 1200);
+        }
+
+        // Движение осколка разума (телепортация)
+        function moveFragment() {
+            const frag = document.getElementById('fragment');
+            const maxX = window.innerWidth - 80;
+            const maxY = window.innerHeight - 80;
+            
+            // Осколок спавнится в случайном месте, подальше от центрального глазаlet randX, randY;
+            do {
+                randX = Math.random() * maxX + 20;
+                randY = Math.random() * maxY + 20;
+            } while (Math.hypot(randX - window.innerWidth/2, randY - window.innerHeight/2) < 200);
+
+            frag.style.left = randX + 'px';
+            frag.style.top = randY + 'px';
+
+            // Осколок переливается неоном
+            const colors = ['#00f2fe', '#ec4899', '#a855f7', '#ffcc00', '#39ff14'];
+            frag.style.borderColor = colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Сбор осколка
+        function collectFragment() {
+            score++;
+            
+            // Звук успешного сбора (хрустальный динь)
+            if (audioCtx) {
+                let bell = audioCtx.createOscillator();
+                let bellGain = audioCtx.createGain();
+                bell.type = 'sine';
+                bell.frequency.setValueAtTime(800 + (score * 80), audioCtx.currentTime); // Тон повышается с каждым разом!
+                bellGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                bellGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                bell.connect(bellGain);
+                bellGain.connect(audioCtx.destination);
+                bell.start();
+                bell.stop(audioCtx.currentTime + 0.4);
+            }
+
+            if (score >= targetScore) {
+                endTrip(true);
+            } else {
+                moveFragment();
+            }
+        }
+
+        // Таймер
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft + 's';
+
+                // Нарастание психоделики: фон начинает плыть быстрее, глаз дергается
+                if (timeLeft === 25) {
+                    document.getElementById('tripArena').style.filter = 'contrast(1.2) saturate(1.5)';
+                }
+                if (timeLeft === 10) {
+                    document.getElementById('tripArena').style.filter = 'contrast(1.5) saturate(2) hue-rotate(45deg)';
+                }
+
+                if (timeLeft <= 0) {
+                    endTrip(false);
+                }
+            }, 1000);
+        }
+
+        // Летающие жутковатые шепоты на фоне
+        function startWhispers() {
+            const phrases = [
+                "Где ты?", "Они смотрят", "Твой мозг спит", "Это не реально", 
+                "Не закрывай глаза", "Впусти нас", "Время уходит", "Проснись"
+            ];
+
+            whisperInterval = setInterval(() => {
+                if (!isTripActive) return;
+
+                const text = document.createElement('div');
+                text.className = 'whisper-text';
+                text.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+                text.style.left = Math.random() * (window.innerWidth - 150) + 'px';
+                
+                document.getElementById('tripArena').appendChild(text);
+
+                // Удаляем фразу после завершения ее анимации взлета
+                setTimeout(() => text.remove(), 5000);
+            }, 1800);
+        }
+
+        // Конец трипа
+        function endTrip(isVictory) {
+            isTripActive = false;
+            clearInterval(timerInterval);
+            clearInterval(whisperInterval);
+            clearInterval(synthInterval);
+            if (audioCtx) audioCtx.close();
+
+            document.getElementById('tripArena').style.display = 'none';
+            trails.forEach(t => t.style.display = 'none');
+            document.getElementById('mainBody').classList.remove('hide-cursor');
+
+            if (isVictory) {
+                document.getElementById('wakeUpScreen').style.display = 'flex';
+                // Триумфальный глубокий звук
+                let ctx = new (window.AudioContext || window.webkitAudioContext)();
+                let osc = ctx.createOscillator();
+                let gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, ctx.currentTime);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 1.5);
+            } else {
+                document.getElementById('badTripScreen').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOMA // ПОДСОЗНАНИЕ.ОШИБКА</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@900&family=Space+Mono:wght@700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #020005;
+            color: #ffffff;
+            overflow: hidden;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .hide-cursor {
+            cursor: none !important;
+        }
+
+        /* КИСЛОТНЫЕ ШЛЕЙФЫ КУРСОРОВ */
+        .cursor-trail {
+            display: none;
+            position: fixed;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000000;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: screen;
+            filter: blur(4px);
+        }
+
+        /* ЖИДКИЙ ФИЛЬТР ДЛЯ ВСЕГО ЭКРАНА */
+        .liquid-filter {
+            filter: url("#liquid-distortion");
+        }
+
+        /* ГЛАВНАЯ СТРАНИЦА */
+        .promo-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            background: radial-gradient(circle at center, #18003c 0%, #020005 100%);
+            padding: 20px;
+            transition: filter 0.5s;
+        }
+
+        .brand {
+            font-family: 'Cinzel', serif;
+            font-size: 80px;
+            letter-spacing: 20px;
+            background: linear-gradient(90deg, #ff007f, #7f00ff, #00f2fe, #ff007f);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: flowColors 4s infinite linear, shake 0.5s infinite alternate;
+        }
+
+        .tagline {
+            font-size: 13px;
+            color: #a78bfa;
+            max-width: 600px;
+            line-height: 1.8;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin: 30px 0 60px;
+            opacity: 0.8;
+        }
+
+        .btn-start {
+            background: transparent;
+            color: #ffffff;
+            border: 3px solid #7f00ff;
+            padding: 20px 50px;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 0;
+            box-shadow: 0 0 30px rgba(127, 0, 255, 0.4);
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .btn-start:hover {
+            background: #7f00ff;
+            box-shadow: 0 0 60px #ff007f;
+            transform: scale(1.1) rotate(1deg);
+        }
+
+        /* АРЕНА БЕЗУМИЯ */
+        #tripArena {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            z-index: 99999;
+        }
+
+        /* Кислотный калейдоскоп на фоне */
+        .acid-bg {
+            position: absolute;
+            width: 200%; height: 200%;
+            top: -50%; left: -50%;
+            background: repeating-radial-gradient(circle, #ff0055 0px, #7f00ff 80px, #00f2fe 160px, #000 240px);
+            opacity: 0.15;
+            filter: blur(50px);
+            animation: spinBg 15s infinite linear;
+            pointer-events: none;
+        }
+
+        /* ДЕРГАЮЩИЙСЯ ГЛАЗ */
+        .eye-container {
+            position: absolute;
+            top: 45%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px; height: 200px;
+            background: #050010;
+            border: 6px solid #ff007f;
+            border-radius: 50% 0;
+            transform: translate(-50%, -50%) rotate(45deg);
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(255, 0, 127, 0.6);
+            animation: eyeGlitch 0.1s infinite alternate;
+        }
+
+        .pupil {
+            position: absolute;
+            top: 20%; left: 20%;
+            width: 120px; height: 120px;
+            background: radial-gradient(circle, #000 20%, #7f00ff 40%, #ff007f 70%, #00f2fe 100%);
+            border-radius: 50%;
+            transition: transform 0.05s ease-out;
+        }
+
+        /* Таймер судного дня */
+        .time-left {
+            position: absolute;
+            top: 40px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 45px;
+            letter-spacing: 8px;
+            color: #ff007f;
+            text-shadow: 0 0 20px #ff007f, 0 0 40px #7f00ff;
+            animation: jitter 0.2s infinite;
+        }
+
+        /* ГАЛЛЮЦИНОГЕННЫЙ ОСКОЛОК */
+        .mind-fragment {
+            position: absolute;
+            width: 50px; height: 50px;
+            background: #000;
+            border: 3px double #00f2fe;
+            transform: rotate(45deg);
+            cursor: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 25px #00f2fe;
+            animation: fragmentSpin 0.5s infinite linear;
+        }
+        .mind-fragment::before {
+            content: '';
+            width: 20px; height: 20px;
+            background: #ff007f;
+            animation: pulseIn 0.3s infinite alternate;
+        }
+
+        .whisper-text {
+            position: absolute;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #7f00ff;
+            text-shadow: 0 0 10px #ff0055;
+            pointer-events: none;
+            animation: floatText 4s linear infinite;
+        }
+
+        /* КОНЕЦ ИГРЫ */
+        #wakeUpScreen, #badTripScreen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1000000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #wakeUpScreen {
+            background: #ffffff;
+            color: #000000;
+            animation: flashWhite 0.5s ease-out;
+        }
+
+        #badTripScreen {
+            background: #000000;
+        }
+
+        .spiral {
+            width: 200px; height: 200px;
+            background: repeating-conic-gradient(from 0deg, #ff007f 0deg 30deg, #000 30deg 60deg);
+            border-radius: 50%;
+            animation: spinSpiral 1s infinite linear;
+            box-shadow: 0 0 50px #ff007f;
+        }
+
+        /* АНИМАЦИИ-КРАШИ ДЛЯ МОЗГА */
+        @keyframes flowColors {
+            to { background-position: 300% 0; }
+        }
+
+        @keyframes spinBg {
+            to { transform: rotate(360deg) scale(1.2); }
+        }
+
+        @keyframes eyeGlitch {
+            0% { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
+            100% { transform: translate(-52%, -48%) rotate(47deg) scale(1.05); filter: hue-rotate(20deg); }
+        }
+
+        @keyframes fragmentSpin {
+            to { transform: rotate(405deg); }
+        }
+
+        @keyframes pulseIn {
+            to { transform: scale(1.4); background: #00f2fe; }
+        }
+
+        @keyframes spinSpiral {
+            to { transform: rotate(-360deg); }
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            30% { transform: translate(-3px, 0px) rotate(1deg); }
+            50% { transform: translate(0px, 2px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            100% { transform: translate(-1px, -1px) rotate(1deg); }
+        }
+
+        @keyframes jitter {
+            0% { transform: translateX(-50%) translate(0, 0); }
+            50% { transform: translateX(-50%) translate(-2px, 2px); }
+            100% { transform: translateX(-50%) translate(2px, -2px); }
+        }
+
+        @keyframes floatText {
+            0% { transform: translateY(110vh) rotate(-10deg) scale(0.5); opacity: 0; }
+            50% { opacity: 1; filter: blur(2px); }
+            100% { transform: translateY(-10vh) rotate(10deg) scale(1.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body id="mainBody">
+
+    <!-- ЖИДКИЙ SVG ИСКАЗИТЕЛЬ (СЕКРЕТНЫЙ КОД ДЛЯ ПЛАВЛЕНИЯ) -->
+    <svg style="position: absolute; width: 0; height: 0;">
+        <defs>
+            <filter id="liquid-distortion">
+                <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="30" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- СТАРТОВЫЙ САЙТ С ЭФФЕКТОМ ПЛАВЛЕНИЯ -->
+    <div class="promo-wrapper liquid-filter" id="startPage">
+        <div class="brand">SOMA</div>
+        <div class="tagline">> ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА СЛИЯНИЯ РАЗУМА...<br>> СИСТЕМА ГОТОВА К КВАНТОВОМУ СКАНИРОВАНИЮ СЕТЧАТКИ ГЛАЗА</div>
+        <button class="btn-start" onclick="initPsychoTrip()">Начать сканирование</button>
+    </div>
+
+    <!-- ТРЕЙЛЫ КИСЛОТНЫХ КУРСОРОВ -->
+    <div class="cursor-trail" id="t1" style="background: #ff007f;"></div>
+    <div class="cursor-trail" id="t2" style="background: #7f00ff;"></div>
+    <div class="cursor-trail" id="t3" style="background: #00f2fe;"></div>
+    <div class="cursor-trail" id="t4" style="background: #ffcc00;"></div>
+
+    <!-- АРЕНА ТРИПА -->
+    <div id="tripArena" class="liquid-filter">
+        <div class="acid-bg"></div>
+        <div class="time-left" id="timer">45s</div>
+
+        <!-- Центральный бешеный глаз -->
+        <div class="eye-container">
+            <div class="pupil" id="pupil"></div>
+        </div>
+
+        <!-- Глючный осколок -->
+        <div class="mind-fragment" id="fragment" onclick="collectFragment()"></div>
+    </div>
+
+    <!-- ЭКРАН ПОБЕДЫ -->
+    <div id="wakeUpScreen">
+        <h1 style="font-family: 'Cinzel', serif; font-size: 60px;">ТЫ СВОБОДЕН</h1>
+        <p style="letter-spacing: 5px; text-transform: uppercase; font-size: 16px; margin-top: 10px;">ПОДСОЗНАНИЕ ОЧИЩЕНО. ВОЗВРАТ В РЕАЛЬНОСТЬ...</p>
+    </div>
+
+    <!-- ЭКРАН БЭД-ТРИПА -->
+    <div id="badTripScreen">
+        <div class="spiral"></div>
+        <p style="margin-top: 50px; color: #ff007f; font-size: 20px; letter-spacing: 6px; font-weight: bold; animation: shake 0.2s infinite;">ВЫ ОСТАЛИСЬ ВНУТРИ</p></div>
+
+    <script>
+        let score = 0;
+        const targetScore = 12; // Теперь нужно 12 осколков
+        let timeLeft = 45;
+        let isTripActive = false;
+        let audioCtx, synthInterval;
+        let timerInterval, whisperInterval;
+
+        const trails = [
+            document.getElementById('t1'),
+            document.getElementById('t2'),
+            document.getElementById('t3'),
+            document.getElementById('t4')
+        ];
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isTripActive) return;
+
+            // Расчет движения зрачка
+            const pupil = document.getElementById('pupil');
+            const eyeX = window.innerWidth / 2;
+            const eyeY = window.innerHeight * 0.45;
+            const rad = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
+            const dist = Math.min(30, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 8);
+            
+            const cos = Math.cos(rad - Math.PI / 4);
+            const sin = Math.sin(rad - Math.PI / 4);
+            pupil.style.transform = `translate(${cos * dist}px, ${sin * dist}px)`;
+
+            // Движение шлейфа с кислотной задержкой
+            trails.forEach((trail, index) => {
+                setTimeout(() => {
+                    trail.style.left = e.clientX + 'px';
+                    trail.style.top = e.clientY + 'px';
+                }, index * 40);
+            });
+        });
+
+        function initPsychoTrip() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) { elem.requestFullscreen(); }
+
+            document.getElementById('startPage').style.display = 'none';
+            document.getElementById('tripArena').style.display = 'block';
+            document.getElementById('mainBody').classList.add('hide-cursor');
+            trails.forEach(t => t.style.display = 'block');
+
+            isTripActive = true;
+            
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            startGlitchAmbient();
+
+            moveFragment();
+            startTimer();
+            startWhispers();
+        }
+
+        // Шум и жужжание мозгов (Звук стал злее!)
+        function startGlitchAmbient() {
+            if (!audioCtx) return;
+
+            // Жесткий низкий вибрирующий гул
+            let osc1 = audioCtx.createOscillator();
+            let osc2 = audioCtx.createOscillator();
+            let gainNode = audioCtx.createGain();
+
+            osc1.type = 'sawtooth'; // Пилообразный жесткий звук
+            osc1.frequency.setValueAtTime(55, audioCtx.currentTime); 
+            
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(56, audioCtx.currentTime); 
+
+            gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+
+            // Панические пикающие звуки, ускоряющиеся к концу
+            synthInterval = setInterval(() => {
+                if (!isTripActive) return;
+                
+                let bleep = audioCtx.createOscillator();
+                let bleepGain = audioCtx.createGain();
+                
+                bleep.type = 'sine';
+                // Тон зависит от оставшегося времени (чем меньше времени, тем выше и паничнее писк!)
+                bleep.frequency.setValueAtTime(1000 - (timeLeft * 15), audioCtx.currentTime);
+                
+                bleepGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                bleepGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                
+                bleep.connect(bleepGain);
+                bleepGain.connect(audioCtx.destination);
+                
+                bleep.start();
+                bleep.stop(audioCtx.currentTime + 0.3);
+            }, 800);
+        }
+
+        function moveFragment() {
+            const frag = document.getElementById('fragment');
+            const maxX = window.innerWidth - 100;
+            const maxY = window.innerHeight - 100;
+            
+            let randX, randY;
+            do {
+                randX = Math.random() * maxX + 50;
+                randY = Math.random() * maxY + 50;
+            } while (Math.hypot(randX - window.innerWidth/2, randY - window.innerHeight/2) < 220);
+
+            frag.style.left = randX + 'px';
+            frag.style.top = randY + 'px';
+        }
+
+        function collectFragment() {
+            score++;
+            
+            // Звук уничтожения осколка
+            if (audioCtx) {
+                let laser = audioCtx.createOscillator();
+                let laserGain = audioCtx.createGain();
+                laser.type = 'triangle';
+                laser.frequency.setValueAtTime(1200 - (score * 50), audioCtx.currentTime);
+                laser.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+                laserGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                laser.connect(laserGain);
+                laserGain.connect(audioCtx.destination);
+                laser.start();
+                laser.stop(audioCtx.currentTime + 0.2);
+            }
+
+            if (score >= targetScore) {
+                endTrip(true);
+            } else {
+                moveFragment();
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft + 's';
+
+                // Нарастающий зрительный ужас (экран начинает трясти и искажать по цвету)
+                if (timeLeft === 30) {
+                    document.getElementById('tripArena').style.filter = 'contrast(1.4) saturate(1.8) hue-rotate(90deg)';
+                }
+                if (timeLeft === 15) {
+                    document.getElementById('tripArena').style.filter = 'contrast(2) saturate(3) hue-rotate(180deg) invert(1)';
+                }
+
+                if (timeLeft <= 0) {
+                    endTrip(false);
+                }
+            }, 1000);
+        }
+
+        function startWhispers() {
+            const phrases = [
+                "ТЫ СПИШЬ?", "ИДИ К НАМ", "ТЫ НЕ ВЫЙДЕШЬ", "СМОТРИ НА НЕГО", 
+                "ВСЁ ПОЛУЧИТСЯ", "ОШИБКА МАТРИЦЫ", "ОГЛЯНИСЬ НАЗАД", "ПОТЕРЯН"
+            ];
+
+            whisperInterval = setInterval(() => {
+                if (!isTripActive) return;
+
+                const text = document.createElement('div');
+                text.className = 'whisper-text';
+                text.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+                text.style.left = Math.random() * (window.innerWidth - 200) + 'px';
+                
+                // Случайный цвет шепота
+                const colors = ['#ff007f', '#7f00ff', '#00f2fe', '#ffcc00'];
+                text.style.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                document.getElementById('tripArena').appendChild(text);
+                setTimeout(() => text.remove(), 4000);
+            }, 1200);
+        }
+
+        function endTrip(isVictory) {
+            isTripActive = false;
+            clearInterval(timerInterval);
+            clearInterval(whisperInterval);
+            clearInterval(synthInterval);
+            if (audioCtx) audioCtx.close();
+
+            document.getElementById('tripArena').style.display = 'none';
+            trails.forEach(t => t.style.display = 'none');
+            document.getElementById('mainBody').classList.remove('hide-cursor');
+
+            if (isVictory) {
+                document.getElementById('wakeUpScreen').style.display = 'flex';
+            } else {
+                document.getElementById('badTripScreen').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>
